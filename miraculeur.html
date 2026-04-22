@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Miraculous · 1 vote par personne</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* 🌟 ESPACE POUR VOTRE IMAGE DE FOND 🌟 */
+            background: url('https://images.pexels.com/photos/1103970/pexels-photo-1103970.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(2px);
+            z-index: 0;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1200px;
+            padding: 25px 20px;
+        }
+
+        .vote-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px 48px 40px 40px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255, 215, 0, 0.2);
+            padding: 30px 25px 35px;
+            border: 1px solid rgba(255, 240, 150, 0.5);
+        }
+
+        h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 2.7rem;
+            font-weight: 800;
+            text-align: center;
+            color: #1a1e2b;
+            text-shadow: 3px 3px 0 #f9e75c;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        h1 i {
+            color: #d42834;
+            font-size: 2.5rem;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.1));
+        }
+
+        .subhead {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c2030;
+            background: rgba(255, 255, 240, 0.7);
+            display: inline-block;
+            padding: 8px 30px;
+            margin: 0 auto 30px;
+            border-radius: 60px;
+            backdrop-filter: blur(5px);
+            border: 1px solid #ffe484;
+        }
+
+        .heroes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 20px 15px;
+            margin-bottom: 30px;
+        }
+
+        .hero-card {
+            background: rgba(255, 250, 240, 0.85);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 28px;
+            padding: 18px 10px 14px;
+            box-shadow: 0 12px 18px -6px rgba(0, 0, 0, 0.25), 0 0 0 1.5px rgba(230, 180, 80, 0.3);
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s, background 0.1s, opacity 0.2s;
+            border: 1px solid #ffeaa6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-card:hover:not(.voted-disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 22px 28px -10px rgba(0, 0, 0, 0.35), 0 0 0 3px #f5cb42;
+            background: rgba(255, 255, 250, 0.95);
+        }
+
+        .hero-card.voted-disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            filter: grayscale(0.3);
+            box-shadow: 0 6px 12px -4px rgba(0,0,0,0.2), 0 0 0 1px #aaa;
+            background: rgba(220, 210, 200, 0.7);
+        }
+
+        .miraculous-emoji {
+            font-size: 4.5rem;
+            line-height: 1.2;
+            margin-bottom: 5px;
+            filter: drop-shadow(2px 6px 8px rgba(0,0,0,0.2));
+        }
+
+        .hero-name {
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: #1f1a2e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(245, 225, 120, 0.3);
+            padding: 4px 12px;
+            border-radius: 40px;
+            margin: 8px 0 10px;
+            display: inline-block;
+        }
+
+        /* Compteurs de votes - cachés par défaut */
+        .vote-count-badge {
+            background: #2e1b3c;
+            color: #fae467;
+            padding: 8px 14px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            min-width: 70px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid #deb887;
+            margin-top: 4px;
+            display: none; /* Caché par défaut */
+        }
+
+        .vote-count-badge.visible {
+            display: block;
+        }
+
+        .vote-count-badge span {
+            font-size: 1.1rem;
+            margin-right: 5px;
+        }
+
+        /* Section admin */
+        .admin-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 20px 30px;
+            margin-top: 20px;
+        }
+
+        .total-votes {
+            background: #1e1428cc;
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 40px;
+            color: #ffea9b;
+            font-weight: 700;
+            font-size: 1.3rem;
+            border: 1px solid #ffdb7c;
+            box-shadow: 0 6px 0 #0f0b14;
+            display: none; /* Caché par défaut */
+        }
+
+        .total-votes.visible {
+            display: block;
+        }
+
+        .message-vote {
+            min-height: 30px;
+            font-weight: 600;
+            color: #1a3220;
+            background: #e6f7d4cc;
+            backdrop-filter: blur(5px);
+            padding: 6px 25px;
+            border-radius: 30px;
+            text-align: center;
+            margin: 10px auto 0;
+            display: inline-block;
+        }
+
+        .footer-note {
+            margin-top: 18px;
+            color: #f0e6d2;
+            text-align: center;
+            font-weight: 500;
+            text-shadow: 1px 2px 3px black;
+        }
+
+        /* Bouton admin logout */
+        .admin-logout-btn {
+            background: #6d5a7c;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: none;
+            border: 1px solid #e7d7f5;
+        }
+
+        .admin-logout-btn.visible {
+            display: inline-block;
+        }
+
+        @media (max-width: 600px) {
+            .vote-card { padding: 20px 15px; }
+            h1 { font-size: 2rem; }
+            .miraculous-emoji { font-size: 3.5rem; }
+        }
+
+        /* Modal admin (code secret) */
+        .admin-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff5e0;
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px black;
+            max-width: 350px;
+            width: 90%;
+            text-align: center;
+            border: 4px solid #f5cb42;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #1e1428;
+        }
+
+        .modal-content input {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            border-radius: 60px;
+            border: 2px solid #eac058;
+            width: 100%;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .modal-content button {
+            background: #eac058;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #9e711d;
+            transition: 0.05s linear;
+            margin: 5px;
+        }
+
+        .modal-content button:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #7a5616;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="vote-card">
+        <h1 id="adminTrigger">
+            <i class="fas fa-mask"></i>
+            MIRACULOUS VOTE
+            <i class="fas fa-shield-heart"></i>
+        </h1>
+        <div style="text-align: center;">
+            <span class="subhead"><i class="fas fa-star"></i> Qui est le meilleur super-héros ? <i class="fas fa-star"></i></span>
+        </div>
+
+        <!-- Grille des héros -->
+        <div class="heroes-grid" id="heroesGrid"></div>
+
+        <!-- Barre admin (compteurs visibles seulement pour admin) -->
+        <div class="admin-bar">
+            <div class="total-votes" id="totalVotesDisplay">
+                <i class="fas fa-poll"></i> Total votes : <span id="totalVotesCount">0</span>
+            </div>
+            <button class="admin-logout-btn" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Quitter mode admin</button>
+        </div>
+
+        <!-- Message de confirmation -->
+        <div id="voteMessage" class="message-vote">
+            👆 Clique sur ton héros préféré (1 seul vote)
+        </div>
+
+        <div class="footer-note">
+            🐞 Chaque personne ne peut voter qu'une seule fois
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour le code admin -->
+<div class="admin-modal" id="adminModal">
+    <div class="modal-content">
+        <h3>🔐 Accès Administrateur</h3>
+        <input type="password" id="adminPasswordInput" placeholder="Code secret" value="">
+        <br>
+        <button id="adminSubmitBtn">Valider</button>
+        <button id="adminCancelBtn">Annuler</button>
+        <p style="margin-top:15px; font-size:0.8rem; opacity:0.7;">Indice : tikki2024</p>
+    </div>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        // ----- DONNÉES DES SUPER-HÉROS MIRACULOUS -----
+        const heroesData = [
+            { name: "Ladybug", emoji: "🐞", miraculousEmoji: "🐞🔴", kwami: "Tikki" },
+            { name: "Chat Noir", emoji: "🐾", miraculousEmoji: "🖤💚", kwami: "Plagg" },
+            { name: "Rena Rouge", emoji: "🦊", miraculousEmoji: "🦊✨", kwami: "Trixx" },
+            { name: "Carapace", emoji: "🐢", miraculousEmoji: "🐢💚", kwami: "Wayzz" },
+            { name: "Queen Bee", emoji: "🐝", miraculousEmoji: "🐝👑", kwami: "Pollen" },
+            { name: "Vesperia", emoji: "🐝", miraculousEmoji: "🐝🌟", kwami: "Pollen" },
+            { name: "Pegasus", emoji: "🐴", miraculousEmoji: "🐴🌌", kwami: "Kaalki" },
+            { name: "King Monkey", emoji: "🐒", miraculousEmoji: "🐵🍌", kwami: "Xuppu" },
+            { name: "Ryuko", emoji: "🐉", miraculousEmoji: "🐉🌊", kwami: "Longg" },
+            { name: "Viperion", emoji: "🐍", miraculousEmoji: "🐍💚", kwami: "Sass" },
+            { name: "Bunnyx", emoji: "🐰", miraculousEmoji: "🐇🌀", kwami: "Fluff" },
+            { name: "Polymouse", emoji: "🐭", miraculousEmoji: "🐭💗", kwami: "Mullo" },
+            { name: "Caprikid", emoji: "🐐", miraculousEmoji: "🐐🌈", kwami: "Ziggy" },
+            { name: "Rooster Bold", emoji: "🐓", miraculousEmoji: "🐓✨", kwami: "Orikko" },
+            { name: "Miss Hound", emoji: "🐕", miraculousEmoji: "🐶💙", kwami: "Barkk" },
+            { name: "Purple Tigress", emoji: "🐯", miraculousEmoji: "🐅🔮", kwami: "Roaar" },
+            { name: "Pigella", emoji: "🐷", miraculousEmoji: "🐷🎀", kwami: "Daizzi" }
+        ];
+
+        // ----- CONSTANTES -----
+        const STORAGE_VOTES = 'miraculous_votes_data';
+        const STORAGE_HAS_VOTED = 'miraculous_has_voted';
+        const ADMIN_CODE = 'tikki2024'; // Vous pouvez changer ce code
+
+        // ----- ÉTAT -----
+        let votes = new Array(heroesData.length).fill(0);
+        let hasVoted = false;        // Le visiteur a-t-il déjà voté ?
+        let isAdmin = false;         // Mode admin activé ?
+
+        // ----- FONCTIONS STOCKAGE -----
+        function loadData() {
+            const storedVotes = localStorage.getItem(STORAGE_VOTES);
+            if (storedVotes) {
+                try {
+                    const parsed = JSON.parse(storedVotes);
+                    if (Array.isArray(parsed) && parsed.length === heroesData.length) {
+                        votes = parsed;
+                    }
+                } catch (e) {}
+            }
+            
+            const votedFlag = localStorage.getItem(STORAGE_HAS_VOTED);
+            hasVoted = votedFlag === 'true';
+        }
+
+        function saveVotes() {
+            localStorage.setItem(STORAGE_VOTES, JSON.stringify(votes));
+        }
+
+        function setHasVoted(value) {
+            hasVoted = value;
+            localStorage.setItem(STORAGE_HAS_VOTED, value ? 'true' : 'false');
+        }
+
+        // ----- AFFICHAGE DYNAMIQUE -----
+        function renderHeroesGrid() {
+            const grid = document.getElementById('heroesGrid');
+            let html = '';
+            for (let i = 0; i < heroesData.length; i++) {
+                const hero = heroesData[i];
+                const displayEmoji = hero.miraculousEmoji || hero.emoji;
+                html += `
+                    <div class="hero-card" data-index="${i}">
+                        <div class="miraculous-emoji">${displayEmoji}</div>
+                        <div class="hero-name">${hero.name}</div>
+                        <div class="vote-count-badge" id="badge-${i}">
+                            <span>🗳️</span> <span class="vote-count">${votes[i]}</span>
+                        </div>
+                        <div style="font-size:0.9rem; opacity:0.8;">✨ ${hero.kwami}</div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+
+            // Attacher les écouteurs
+            document.querySelectorAll('.hero-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const index = parseInt(card.getAttribute('data-index'));
+                    handleVote(index);
+                });
+            });
+
+            // Mettre à jour l'état désactivé si déjà voté
+            updateDisabledState();
+            updateCountersVisibility();
+        }
+
+        // Gérer le vote
+        function handleVote(index) {
+            if (hasVoted) {
+                setMessage("❌ Tu as déjà voté ! Une seule voix par personne.", false);
+                return;
+            }
+
+            // Voter
+            votes[index] += 1;
+            saveVotes();
+            setHasVoted(true);
+            
+            // Mise à jour UI
+            updateAllCounters();
+            updateDisabledState();
+            
+            const heroName = heroesData[index].name;
+            setMessage(`✅ Merci ! Ton vote pour ${heroName} a été enregistré.`, true);
+        }
+
+        // Désactiver les cartes si déjà voté
+        function updateDisabledState() {
+            document.querySelectorAll('.hero-card').forEach(card => {
+                if (hasVoted) {
+                    card.classList.add('voted-disabled');
+                } else {
+                    card.classList.remove('voted-disabled');
+                }
+            });
+        }
+
+        // Mettre à jour les chiffres dans les badges
+        function updateAllCounters() {
+            for (let i = 0; i < votes.length; i++) {
+                const badge = document.getElementById(`badge-${i}`);
+                if (badge) {
+                    const countSpan = badge.querySelector('.vote-count');
+                    if (countSpan) countSpan.textContent = votes[i];
+                }
+            }
+            const totalSpan = document.getElementById('totalVotesCount');
+            if (totalSpan) {
+                const total = votes.reduce((a,b) => a + b, 0);
+                totalSpan.textContent = total;
+            }
+        }
+
+        // Afficher/cacher les compteurs selon le mode admin
+        function updateCountersVisibility() {
+            const badges = document.querySelectorAll('.vote-count-badge');
+            const totalDiv = document.getElementById('totalVotesDisplay');
+            const logoutBtn = document.getElementById('adminLogoutBtn');
+            
+            if (isAdmin) {
+                badges.forEach(b => b.classList.add('visible'));
+                if (totalDiv) totalDiv.classList.add('visible');
+                if (logoutBtn) logoutBtn.classList.add('visible');
+            } else {
+                badges.forEach(b => b.classList.remove('visible'));
+                if (totalDiv) totalDiv.classList.remove('visible');
+                if (logoutBtn) logoutBtn.classList.remove('visible');
+            }
+        }
+
+        function setMessage(text, isGood = true) {
+            const msgDiv = document.getElementById('voteMessage');
+            msgDiv.textContent = text;
+            msgDiv.style.background = isGood ? '#e6f7d4cc' : '#ffe0b3cc';
+            setTimeout(() => {
+                if (!hasVoted) {
+                    msgDiv.textContent = '👆 Clique sur ton héros préféré (1 seul vote)';
+                } else {
+                    msgDiv.textContent = '✅ Merci pour ton vote !';
+                }
+                msgDiv.style.background = '#e6f7d4cc';
+            }, 3000);
+        }
+
+        // ----- MODE ADMIN -----
+        let clickCount = 0;
+        let clickTimer = null;
+
+        function showAdminModal() {
+            document.getElementById('adminModal').classList.add('active');
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('adminPasswordInput').focus();
+        }
+
+        function hideAdminModal() {
+            document.getElementById('adminModal').classList.remove('active');
+        }
+
+        function activateAdmin() {
+            isAdmin = true;
+            updateCountersVisibility();
+            setMessage("🔓 Mode administrateur activé", true);
+            hideAdminModal();
+        }
+
+        function deactivateAdmin() {
+            isAdmin = false;
+            updateCountersVisibility();
+            setMessage("🔒 Mode administrateur désactivé", true);
+        }
+
+        // ----- INITIALISATION -----
+        function init() {
+            loadData();
+            renderHeroesGrid();
+            updateAllCounters();
+
+            // Trigger admin : 3 clics rapides sur le titre
+            const trigger = document.getElementById('adminTrigger');
+            trigger.addEventListener('click', () => {
+                clickCount++;
+                clearTimeout(clickTimer);
+                clickTimer = setTimeout(() => { clickCount = 0; }, 800);
+                if (clickCount >= 3) {
+                    clickCount = 0;
+                    if (!isAdmin) {
+                        showAdminModal();
+                    } else {
+                        setMessage("👑 Vous êtes déjà en mode admin", true);
+                    }
+                }
+            });
+
+            // Modal admin
+            document.getElementById('adminSubmitBtn').addEventListener('click', () => {
+                const pwd = document.getElementById('adminPasswordInput').value;
+                if (pwd === ADMIN_CODE) {
+                    activateAdmin();
+                } else {
+                    alert('❌ Code incorrect');
+                }
+            });
+            
+            document.getElementById('adminCancelBtn').addEventListener('click', hideAdminModal);
+            
+            // Bouton logout admin
+            document.getElementById('adminLogoutBtn').addEventListener('click', deactivateAdmin);
+
+            // Fermer modal avec Escape
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') hideAdminModal();
+            });
+
+            // Message initial
+            if (hasVoted) {
+                setMessage("✅ Tu as déjà voté. Merci pour ta participation !", true);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    })();
+</script>
+</body>
+</html> 
